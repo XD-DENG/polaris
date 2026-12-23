@@ -213,11 +213,18 @@ class CatalogsCommand(Command):
                             f" and {Argument.to_flag_name(Arguments.CATALOG_SIGNING_REGION)}"
                         )
                 if self.catalog_connection_type == CatalogConnectionType.HADOOP.value:
-                    if not self.hadoop_warehouse or not self.catalog_uri:
+                    if not self.hadoop_warehouse:
                         raise CliError(
                             f"Missing required argument for connection type 'hadoop':"
                             f" {Argument.to_flag_name(Arguments.HADOOP_WAREHOUSE)}"
-                            f" and {Argument.to_flag_name(Arguments.CATALOG_URI)}"
+                        )
+                elif (
+                    self.catalog_connection_type == CatalogConnectionType.ICEBERG.value
+                ):
+                    if not self.catalog_uri:
+                        raise CliError(
+                            f"Missing required argument for connection type 'iceberg-rest':"
+                            f" {Argument.to_flag_name(Arguments.CATALOG_URI)}"
                         )
                 elif self.catalog_connection_type == CatalogConnectionType.HIVE.value:
                     if not self.hive_warehouse or not self.catalog_uri:

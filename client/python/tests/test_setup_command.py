@@ -499,6 +499,37 @@ class TestSetupCommand(CLITestBase):
         mock_client.create_catalog.assert_not_called()
 
     @patch("apache_polaris.cli.command.setup.os.path.isfile")
+    def test_setup_apply_hadoop_catalog_without_uri(
+        self, mock_isfile: MagicMock
+    ) -> None:
+        mock_client = self.build_mock_client()
+        mock_isfile.return_value = True
+        setup_yaml = (
+            "catalogs:\n"
+            "  - name: hadoop-catalog\n"
+            "    type: external\n"
+            "    storage_type: file\n"
+            "    default_base_location: file:///tmp/warehouse\n"
+            "    connection:\n"
+            "      type: hadoop\n"
+            "      warehouse: hdfs://namenode:8020/warehouse\n"
+            "      authentication:\n"
+            "        type: implicit\n"
+        )
+        with patch(
+            "apache_polaris.cli.command.setup.open", mock_open(read_data=setup_yaml)
+        ):
+            self.mock_execute(mock_client, ["setup", "apply", "config.yaml"])
+
+        mock_client.create_catalog.assert_called_once()
+        connection = mock_client.create_catalog.call_args[0][
+            0
+        ].catalog.connection_config_info
+        self.assertEqual(connection.connection_type, "HADOOP")
+        self.assertEqual(connection.warehouse, "hdfs://namenode:8020/warehouse")
+        self.assertNotIn("uri", connection.to_dict())
+
+    @patch("apache_polaris.cli.command.setup.os.path.isfile")
     def test_setup_apply_reports_provisioning_failures(
         self, mock_isfile: MagicMock
     ) -> None:

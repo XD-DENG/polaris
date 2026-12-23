@@ -21,6 +21,7 @@ from unittest.mock import patch, MagicMock
 from cli_test_utils import CLITestBase
 from apache_polaris.cli.command.catalogs import CatalogsCommand
 from apache_polaris.cli.constants import Subcommands
+from apache_polaris.cli.exceptions import CliError
 from apache_polaris.sdk.management import (
     PolarisCatalog,
     CatalogProperties,
@@ -126,6 +127,52 @@ class TestCatalogsCommand(CLITestBase):
                 ],
             ),
             "--hive-warehouse",
+        )
+        # Missing required argument for connection type 'hadoop'
+        with self.assertRaises(CliError) as cm:
+            self.mock_execute(
+                mock_client,
+                [
+                    "catalogs",
+                    "create",
+                    "my-catalog",
+                    "--type",
+                    "external",
+                    "--storage-type",
+                    "file",
+                    "--default-base-location",
+                    "dbl",
+                    "--catalog-connection-type",
+                    "hadoop",
+                    "--catalog-authentication-type",
+                    "implicit",
+                ],
+            )
+        self.assertEqual(
+            str(cm.exception),
+            "Missing required argument for connection type 'hadoop': --hadoop-warehouse",
+        )
+        # Missing required argument for connection type 'iceberg-rest'
+        self.check_exception(
+            lambda: self.mock_execute(
+                mock_client,
+                [
+                    "catalogs",
+                    "create",
+                    "my-catalog",
+                    "--type",
+                    "external",
+                    "--storage-type",
+                    "file",
+                    "--default-base-location",
+                    "dbl",
+                    "--catalog-connection-type",
+                    "iceberg-rest",
+                    "--catalog-authentication-type",
+                    "implicit",
+                ],
+            ),
+            "Missing required argument for connection type 'iceberg-rest': --catalog-uri",
         )
         # Authentication type 'OAUTH' requires additional fields
         self.check_exception(
@@ -882,6 +929,35 @@ class TestCatalogsCommand(CLITestBase):
             "IMPLICIT",
         )
         self.assertEqual(call_args.catalog.connection_config_info.uri, "u")
+
+    def test_external_catalog_hadoop_without_uri(self) -> None:
+        mock_client = self.build_mock_client()
+        self.mock_execute(
+            mock_client,
+            [
+                "catalogs",
+                "create",
+                "my-catalog",
+                "--type",
+                "external",
+                "--storage-type",
+                "file",
+                "--default-base-location",
+                "dbl",
+                "--catalog-connection-type",
+                "hadoop",
+                "--hadoop-warehouse",
+                "hdfs://namenode:8020/warehouse",
+                "--catalog-authentication-type",
+                "implicit",
+            ],
+        )
+        call_args = mock_client.create_catalog.call_args[0][0]
+        connection = call_args.catalog.connection_config_info
+        self.assertEqual(connection.connection_type, "HADOOP")
+        self.assertEqual(connection.warehouse, "hdfs://namenode:8020/warehouse")
+        self.assertIsNone(connection.uri)
+        self.assertNotIn("uri", connection.to_dict())
 
     def test_external_catalog_hive(self) -> None:
         mock_client = self.build_mock_client()

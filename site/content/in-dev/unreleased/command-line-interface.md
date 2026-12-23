@@ -209,7 +209,7 @@ External Catalog Federation: General Options:
   --hive-warehouse HIVE_WAREHOUSE                                      The warehouse to use when federating to a HIVE catalog
   --catalog-authentication-type {oauth,bearer,gcp,sigv4,implicit}      Authentication type [OAUTH, BEARER, GCP, SIGV4, IMPLICIT]
   --catalog-service-identity-type {aws_iam}                            Service identity type [AWS_IAM]
-  --catalog-uri CATALOG_URI                                            The URI of the external catalog
+  --catalog-uri CATALOG_URI                                            The URI of the external catalog (required for iceberg-rest and hive; not used by hadoop)
 
 External Catalog Federation: AWS IAM Identity Options:
   --catalog-service-identity-iam-arn CATALOG_SERVICE_IDENTITY_IAM_ARN  The ARN of the IAM user or IAM role Polaris uses to assume roles and then access external resources.

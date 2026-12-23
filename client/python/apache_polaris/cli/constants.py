@@ -333,7 +333,10 @@ class Hints:
     GCS_SERVICE_ACCOUNT = "The service account to use when connecting to GCS"
 
     # Federation Hints
-    EXTERNAL_CATALOG_URI = "The URI of the external catalog"
+    EXTERNAL_CATALOG_URI = (
+        "The URI of the external catalog (required for iceberg-rest and hive;"
+        " not used by hadoop)"
+    )
     HADOOP_WAREHOUSE = "The warehouse to use when federating to a HADOOP catalog"
     HIVE_WAREHOUSE = "The warehouse to use when federating to a HIVE catalog"
     ICEBERG_REMOTE_CATALOG_NAME = (
